@@ -16,5 +16,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "examples", "protocol", "tests", "vite.config.ts"]
+  "include": ["src", "examples", "protocol", "tests", "server/src", "vite.config.ts"]
 }

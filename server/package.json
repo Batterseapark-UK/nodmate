@@ -1,0 +1,19 @@
+{
+  "name": "nodmate-server",
+  "version": "1.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "HTTP and MCP connection for Nodmate.",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "mcp": "tsx src/stdio.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.25.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
+  }
+}

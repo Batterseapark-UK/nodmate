@@ -5,9 +5,14 @@
   "license": "Apache-2.0",
   "type": "module",
   "description": "One calm screen for the agents you run.",
+  "workspaces": [
+    "server"
+  ],
   "scripts": {
     "brand": "node scripts/apply-brand.mjs",
     "dev": "vite",
+    "server": "npm run start --workspace nodmate-server",
+    "mcp": "npm run mcp --workspace nodmate-server",
     "build": "node scripts/apply-brand.mjs && tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1 --strictPort --port 4173",
     "test": "node --import tsx --test tests/*.test.ts",

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "nodmate": {
+      "command": "node",
+      "args": ["--import", "tsx", "server/src/stdio.ts"],
+      "env": {
+        "NODMATE_API": "http://127.0.0.1:8787",
+        "NODMATE_TOKEN": ""
+      }
+    }
+  }
+}

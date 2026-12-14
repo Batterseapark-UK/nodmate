@@ -58,6 +58,36 @@ npm run build
 
 A GitHub Actions workflow can build the same app for GitHub Pages with `VITE_BASE=/nodmate/`.
 
+## Connect your agents
+
+The desk in `npm run dev` and on GitHub Pages uses sample data. It does not call a live agent. To connect a real agent, run the server in this repository and point the desk at it.
+
+```bash
+npm run server
+```
+
+That listens on `http://127.0.0.1:8787` and stores requests in `data/requests.json`. Set `NODMATE_PORT` and `NODMATE_DATA` to change those. If you set `NODMATE_TOKEN`, every request must send `Authorization: Bearer <token>`.
+
+Start the desk against that server:
+
+```bash
+VITE_NODMATE_API=http://127.0.0.1:8787 npm run dev
+```
+
+If the server has a token, also set `VITE_NODMATE_TOKEN` to the same value. The token is then in the browser bundle, so use it only on your own machine. Leave `VITE_NODMATE_API` unset and the desk stays on the sample adapter. The Pages demo does not set it.
+
+An agent sends `POST /api/requests` with `kind` of `approval`, `status`, or `result`. An approval stays on the desk until you say yes or no. The agent can wait with `GET /api/requests/:id/wait`. Status and result posts show up on the cards and do not wait. After you decide, the server can POST the record to an optional `callbackUrl`. If that call fails, your yes or no still stands.
+
+The same process also serves MCP over streamable HTTP at `http://127.0.0.1:8787/mcp`. For stdio, run `npm run mcp` while the server is up. It reads `NODMATE_API` and `NODMATE_TOKEN`.
+
+Tools:
+
+- `request_approval` asks for a yes or no and waits. It returns the decision, the note, and whether it timed out.
+- `post_status` says what the agent is doing.
+- `post_result` says what the agent finished.
+
+Example configs and a curl script are in [examples/connect](examples/connect). Server details are in [server/README.md](server/README.md).
+
 ## Protocol
 
 The open shape is in [PROTOCOL.md](PROTOCOL.md). The JSON Schema is [protocol/nodmate.schema.json](protocol/nodmate.schema.json).
