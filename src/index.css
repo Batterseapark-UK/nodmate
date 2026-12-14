@@ -735,6 +735,7 @@ main:focus {
 }
 
 .dialog textarea,
+.dialog input,
 .drawer textarea {
   width: 100%;
   box-sizing: border-box;
@@ -747,6 +748,11 @@ main:focus {
   color: var(--color-ink);
   background: white;
   resize: vertical;
+}
+
+.dialog input {
+  min-height: 48px;
+  resize: none;
 }
 
 textarea::placeholder {

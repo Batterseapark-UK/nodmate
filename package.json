@@ -13,6 +13,9 @@
     "dev": "vite",
     "server": "npm run start --workspace nodmate-server",
     "mcp": "npm run mcp --workspace nodmate-server",
+    "worker:dev": "wrangler dev -c worker/wrangler.toml",
+    "worker:deploy": "wrangler deploy -c worker/wrangler.toml",
+    "test:worker": "vitest run --config worker/vitest.config.ts",
     "build": "node scripts/apply-brand.mjs && tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1 --strictPort --port 4173",
     "test": "node --import tsx --test tests/*.test.ts",
@@ -26,6 +29,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261211.1",
     "@fontsource/newsreader": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
@@ -39,6 +43,8 @@
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
-    "vite-plugin-pwa": "^2.0.0"
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^3.2.7",
+    "wrangler": "^4.173.1"
   }
 }

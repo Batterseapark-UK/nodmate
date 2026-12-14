@@ -88,6 +88,35 @@ Tools:
 
 Example configs and a curl script are in [examples/connect](examples/connect). Server details are in [server/README.md](server/README.md).
 
+## Host it on Cloudflare (free)
+
+You can run the same API and MCP endpoint on Cloudflare Workers. The free plan is enough for one desk. Requests live in a SQLite Durable Object, not in KV. You need a Cloudflare account and the Wrangler CLI, which is installed with this repository.
+
+From the repository root:
+
+```bash
+npm install
+npx wrangler login
+npx wrangler secret put NODMATE_TOKEN -c worker/wrangler.toml
+npm run worker:deploy
+```
+
+`wrangler secret put` asks you to type a long random token. Do not put that token in a file. Wrangler prints a `workers.dev` address when the deploy finishes. That address is your server URL.
+
+`GET /health` is public. Every `/api` and `/mcp` route requires the token. Send `Authorization: Bearer <token>`. Clients that cannot set a header may call `/mcp?token=<token>` only. That puts the token in the URL, so it can leak into logs. Prefer the header.
+
+A wait lasts at most 25 seconds, which fits the free plan. If nobody has decided yet, the call returns with the request still pending. The request stays on the desk.
+
+Open the GitHub Pages desk, choose Server, and paste the workers.dev address and the token. They are stored in this browser only. Leave the address empty, or choose Use sample data, and the sample agents come back. You can still build the desk with `VITE_NODMATE_API` if you prefer a fixed server.
+
+Remote MCP clients use `https://<your-worker>.workers.dev/mcp`. See [examples/connect](examples/connect) for ChatGPT, Claude, and plain HTTP.
+
+Local development of the worker, without deploying:
+
+```bash
+npm run worker:dev
+```
+
 ## Protocol
 
 The open shape is in [PROTOCOL.md](PROTOCOL.md). The JSON Schema is [protocol/nodmate.schema.json](protocol/nodmate.schema.json).

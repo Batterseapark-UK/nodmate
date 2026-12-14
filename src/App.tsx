@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { DecisionPreview } from "../protocol/types.ts";
 import brand from "../brand.json" with { type: "json" };
+import { connectionDraft, connectServer, useSampleData } from "./instance.ts";
 import { Desk } from "./Desk.tsx";
 import { Drawer } from "./Drawer.tsx";
 import { Activity, Today } from "./Feed.tsx";
@@ -15,7 +16,8 @@ type DialogState =
   | { type: "edit"; decisionId: string }
   | { type: "ask"; decisionId: string }
   | { type: "keys" }
-  | { type: "reset" };
+  | { type: "reset" }
+  | { type: "settings" };
 
 export function App() {
   const view = useDesk();
@@ -100,6 +102,9 @@ export function App() {
             >
               {view.bigText ? t("textStandard") : t("textLarger")}
             </button>
+            <button type="button" className="btn btn-line" onClick={() => setDialog({ type: "settings" })}>
+              {t("settings")}
+            </button>
           </div>
         </div>
         <nav className="wrap desk-nav" aria-label={t("navPrimary")}>
@@ -168,6 +173,7 @@ export function App() {
       )}
       {dialog?.type === "ask" && <AskDialog decisionId={dialog.decisionId} onClose={() => setDialog(null)} />}
       {dialog?.type === "keys" && <KeysDialog onClose={() => setDialog(null)} />}
+      {dialog?.type === "settings" && <SettingsDialog onClose={() => setDialog(null)} />}
       {dialog?.type === "reset" && (
         <Modal title={t("resetTitle")} onClose={() => setDialog(null)} initialFocus="dialog-primary">
           <p>{t("resetBody")}</p>
@@ -191,6 +197,58 @@ export function App() {
         </Modal>
       )}
     </div>
+  );
+}
+
+function SettingsDialog({ onClose }: { onClose: () => void }) {
+  const { locale } = useDesk();
+  const t = (key: MessageKey) => translate(locale, key);
+  const initial = connectionDraft();
+  const [api, setApi] = useState(initial.api);
+  const [token, setToken] = useState(initial.token);
+  function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    connectServer(api, token);
+    onClose();
+  }
+  return (
+    <Modal title={t("settingsTitle")} onClose={onClose} initialFocus="server-url">
+      <form onSubmit={onSubmit}>
+        <p className="hint">{t("settingsHelp")}</p>
+        <label htmlFor="server-url">{t("settingsUrl")}</label>
+        <input
+          id="server-url"
+          type="url"
+          value={api}
+          onChange={(event) => setApi(event.target.value)}
+          placeholder="https://nodmate.example.workers.dev"
+          autoComplete="off"
+        />
+        <label htmlFor="server-token">{t("settingsToken")}</label>
+        <input
+          id="server-token"
+          type="password"
+          value={token}
+          onChange={(event) => setToken(event.target.value)}
+          autoComplete="off"
+        />
+        <div className="decision-actions">
+          <button type="submit" className="btn btn-yes">
+            {t("settingsSave")}
+          </button>
+          <button
+            type="button"
+            className="btn btn-no"
+            onClick={() => {
+              useSampleData();
+              onClose();
+            }}
+          >
+            {t("settingsSample")}
+          </button>
+        </div>
+      </form>
+    </Modal>
   );
 }
 
