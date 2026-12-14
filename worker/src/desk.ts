@@ -135,8 +135,20 @@ export class NodmateDesk extends DurableObject<Env> {
     const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined });
     await mcp.connect(transport);
     const response = await transport.handleRequest(request);
-    this.ctx.waitUntil(mcp.close());
-    return response;
+    if (!response.body) {
+      this.ctx.waitUntil(mcp.close());
+      return response;
+    }
+    // Closing the server closes its SSE streams, so wait until this response
+    // stream has finished before closing, or the client gets an empty body.
+    const [toClient, toDrain] = response.body.tee();
+    this.ctx.waitUntil(
+      new Response(toDrain).arrayBuffer().then(
+        () => mcp.close(),
+        () => mcp.close(),
+      ),
+    );
+    return new Response(toClient, response);
   }
 
   private notify(record: RequestRecord) {
