@@ -1,5 +1,7 @@
 # Nodmate
 
+[![Batterseapark-UK/nodmate MCP server](https://glama.ai/mcp/servers/Batterseapark-UK/nodmate/badges/score.svg)](https://glama.ai/mcp/servers/Batterseapark-UK/nodmate)
+
 <!-- BRAND:START -->
 - Product name: Nodmate
 - Package name: nodmate
