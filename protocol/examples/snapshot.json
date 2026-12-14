@@ -1,0 +1,44 @@
+{
+  "agents": [
+    {
+      "id": "linkedin",
+      "name": "LinkedIn",
+      "goal": {
+        "statement": "Share short, true notes about the studio.",
+        "target": "Post the Tuesday note.",
+        "due": "2026-12-15"
+      },
+      "status": "needs_you",
+      "doing": "Waiting to post the Tuesday note",
+      "needs": "Your yes to post it",
+      "finished": "Monday's note is on the page",
+      "progress": 0.8,
+      "updatedAt": "2026-12-14T08:40:00.000Z",
+      "waitingOn": null
+    }
+  ],
+  "decisions": [
+    {
+      "id": "dec-linkedin",
+      "agentId": "linkedin",
+      "title": "Post this to LinkedIn",
+      "happensIfYes": "The words under the picture go on the LinkedIn page.",
+      "yesLabel": "Yes, post it",
+      "noLabel": "No",
+      "preview": {
+        "type": "text",
+        "label": "Words that will be posted",
+        "body": "The studio is open for a short visit on Thursday."
+      },
+      "createdAt": "2026-12-14T08:40:00.000Z"
+    }
+  ],
+  "activity": [
+    {
+      "id": "act-li",
+      "agentId": "linkedin",
+      "at": "2026-12-14T08:40:00.000Z",
+      "summary": "Prepared the Tuesday note and is waiting for your yes."
+    }
+  ]
+}

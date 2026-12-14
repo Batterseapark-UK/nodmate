@@ -1,0 +1,39 @@
+{
+  "name": "nodmate",
+  "version": "1.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "One calm screen for the agents you run.",
+  "scripts": {
+    "brand": "node scripts/apply-brand.mjs",
+    "dev": "vite",
+    "build": "node scripts/apply-brand.mjs && tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --strictPort --port 4173",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "icons": "node scripts/make-icons.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@fontsource/newsreader": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.66.0",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-plugin-pwa": "^2.0.0"
+  }
+}

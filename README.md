@@ -1,0 +1,79 @@
+# Nodmate
+
+<!-- BRAND:START -->
+- Product name: Nodmate
+- Package name: nodmate
+- Tagline: One calm screen for the agents you run.
+<!-- BRAND:END -->
+
+One calm screen for the agents you run.
+
+Nodmate is for a person who runs many agents. Each agent shows three things: what it is doing, what it needs from you, and what it finished. Agents draft. You say yes or no.
+
+A chat box is a weak home for many agents at once. Nodmate is one screen: the work, the waits, and the short decisions. It is meant for a parent, a shop owner, or a retiree, with no training.
+
+It is consumer software, and it is provider neutral. LangChain Agent Inbox and HumanLayer are tools for developers who wire approval into code. Nodmate is the screen a person lives in. Any agent from any provider can plug in through the same small JSON shape.
+
+The agents and drafts in this repository are sample data. Nothing here is a real customer, a real statistic, or a testimonial.
+
+## What it does
+
+**Desk.** Every agent is a card. The status is a plain word: Needs you, Working, Waiting, Stuck, Quiet, or Done. A line at the top says how many decisions need you.
+
+**Inbox.** One decision at a time on a phone, and a list on a larger screen. You see what will happen if you say yes, then a large yes and a large no. You can edit the draft, or ask the agent to change it. J and K move. A says yes. R says no. On a phone you can also swipe.
+
+**Agent.** Open a card for the goal, the date, what it is waiting on, a short timeline, and a box to steer it.
+
+**Today.** A quiet list of what the agents did today.
+
+**Activity.** The same record, across days.
+
+Saying yes or no waits a few seconds, with Undo. After that, the choice is final. Reload the page and the choice is still there.
+
+## Screenshots
+
+![The desk on a wide screen, with agents that need you at the front](docs/screenshots/desk-desktop.png)
+
+![The inbox, with the words that will go out and a yes or no](docs/screenshots/inbox-desktop.png)
+
+![The desk on a phone](docs/screenshots/desk-mobile.png)
+
+![The inbox on a phone, with yes and no in reach of a thumb](docs/screenshots/inbox-mobile.png)
+
+## Quick start
+
+```bash
+npm install
+npm run dev
+```
+
+Open <http://127.0.0.1:5173/desk/>.
+
+```bash
+npm test
+npm run build
+```
+
+`npm run build` typechecks, then writes a static site to `dist/`. The default base path is `/desk/`. Copy the contents of `dist/` into the `desk` folder of a static host so `index.html` is served at `/desk/`. Routes use the URL hash (`#/inbox`, `#/today`, `#/activity`), so the host does not need a rewrite rule.
+
+A GitHub Actions workflow can build the same app for GitHub Pages with `VITE_BASE=/nodmate/`.
+
+## Protocol
+
+The open shape is in [PROTOCOL.md](PROTOCOL.md). The JSON Schema is [protocol/nodmate.schema.json](protocol/nodmate.schema.json).
+
+Every agent reduces to three strings: `doing`, `needs`, and `finished`. A decision request says exactly what will happen if the person says yes, and includes a text, diff, or image preview. A decision result is `approved`, `rejected`, `edited`, or `asked`. It is sent only after the undo window closes.
+
+The mock adapter is in [examples/adapters/mock](examples/adapters/mock). `onCommit` is the hook a real backend implements.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+The product name, package name, and tagline live in [`brand.json`](brand.json). Change that file, then run `npm run brand` to refresh the block at the top of this page, `package.json`, and the schema title.
+
+## Licence
+
+[Apache-2.0](LICENSE). Copyright 2026 Battersea Park Capital Ltd.
+
+Built by [Battersea Park Capital](https://batterseapark.uk/notes/nodmate-one-calm-screen-for-your-agents/), London.

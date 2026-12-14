@@ -1,0 +1,341 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://batterseapark.uk/desk/protocol/nodmate.schema.json",
+  "title": "Nodmate snapshot",
+  "description": "A desk is a list of agents, the decisions waiting for a person, and a short activity log. Unknown fields should be kept and ignored.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "agents",
+    "decisions",
+    "activity"
+  ],
+  "properties": {
+    "agents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/agentStatus"
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/decisionRequest"
+      }
+    },
+    "activity": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/activityEvent"
+      }
+    }
+  },
+  "$defs": {
+    "agentStatus": {
+      "title": "Agent status",
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "id",
+        "name",
+        "goal",
+        "status",
+        "doing",
+        "needs",
+        "finished",
+        "progress",
+        "updatedAt",
+        "waitingOn"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "goal": {
+          "$ref": "#/$defs/goal"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "needs_you",
+            "working",
+            "waiting",
+            "stuck",
+            "quiet",
+            "done"
+          ]
+        },
+        "doing": {
+          "type": "string"
+        },
+        "needs": {
+          "type": "string"
+        },
+        "finished": {
+          "type": "string"
+        },
+        "progress": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "waitingOn": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/waitingOn"
+            }
+          ]
+        }
+      }
+    },
+    "goal": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "statement",
+        "target",
+        "due"
+      ],
+      "properties": {
+        "statement": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "due": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "waitingOn": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "who",
+        "what"
+      ],
+      "properties": {
+        "who": {
+          "type": "string"
+        },
+        "what": {
+          "type": "string"
+        }
+      }
+    },
+    "decisionRequest": {
+      "title": "Decision request",
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "id",
+        "agentId",
+        "title",
+        "happensIfYes",
+        "yesLabel",
+        "noLabel",
+        "preview",
+        "createdAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "agentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "happensIfYes": {
+          "type": "string"
+        },
+        "yesLabel": {
+          "type": "string"
+        },
+        "noLabel": {
+          "type": "string"
+        },
+        "preview": {
+          "$ref": "#/$defs/preview"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "preview": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "type",
+            "label",
+            "body"
+          ],
+          "properties": {
+            "type": {
+              "const": "text"
+            },
+            "label": {
+              "type": "string"
+            },
+            "body": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "type",
+            "label",
+            "removed",
+            "added"
+          ],
+          "properties": {
+            "type": {
+              "const": "diff"
+            },
+            "label": {
+              "type": "string"
+            },
+            "removed": {
+              "type": "string"
+            },
+            "added": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "type",
+            "label",
+            "src",
+            "alt",
+            "caption"
+          ],
+          "properties": {
+            "type": {
+              "const": "image"
+            },
+            "label": {
+              "type": "string"
+            },
+            "src": {
+              "type": "string"
+            },
+            "alt": {
+              "type": "string"
+            },
+            "caption": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "decisionResult": {
+      "title": "Decision result",
+      "description": "Sent by the desk after the undo window closes.",
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "id",
+        "decisionId",
+        "agentId",
+        "outcome",
+        "at",
+        "summary"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decisionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "agentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "rejected",
+            "edited",
+            "asked"
+          ]
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "draft": {
+          "type": "string"
+        },
+        "instruction": {
+          "type": "string"
+        }
+      }
+    },
+    "activityEvent": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "id",
+        "agentId",
+        "at",
+        "summary"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "agentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
