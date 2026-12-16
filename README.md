@@ -1,6 +1,10 @@
 # Nodmate
 
-[![Batterseapark-UK/nodmate MCP server](https://glama.ai/mcp/servers/Batterseapark-UK/nodmate/badges/score.svg)](https://glama.ai/mcp/servers/Batterseapark-UK/nodmate)
+[![Batterseapark-UK/nodmate MCP server](https://glama.ai/mcp/servers/Batterseapark-UK/nodmate/badges/score.svg)](https://glama.ai/mcp/servers/Batterseapark-UK/nodmate) [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/batterseapark-uk/nodmate)
+
+[![Watch the 25 second Nodmate demo](https://img.youtube.com/vi/qq89a46vdi0/hqdefault.jpg)](https://youtu.be/qq89a46vdi0)
+
+Watch the 25 second demo: [youtu.be/qq89a46vdi0](https://youtu.be/qq89a46vdi0)
 
 <!-- BRAND:START -->
 - Product name: Nodmate
