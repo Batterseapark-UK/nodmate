@@ -17,13 +17,17 @@ export function createApiServer(store: RequestStore, options: ApiOptions = {}): 
     } catch (error) {
       const status = error instanceof StoreError ? error.status : error instanceof ParseError ? 400 : 500;
       const message = error instanceof Error ? error.message : "Something went wrong.";
-      send(res, status, { error: message }, options.corsOrigin);
+      send(res, status, { error: message }, allowOrigin(req, options));
     }
   });
 }
 
 async function route(store: RequestStore, options: ApiOptions, req: IncomingMessage, res: ServerResponse) {
-  const origin = options.corsOrigin ?? "*";
+  if (!options.token && !fromThisMachine(req)) {
+    send(res, 403, { error: "Set NODMATE_TOKEN to allow requests from other hosts or origins." });
+    return;
+  }
+  const origin = allowOrigin(req, options);
   res.setHeader("access-control-allow-origin", origin);
   res.setHeader("access-control-allow-headers", "authorization, content-type, accept, mcp-session-id");
   res.setHeader("access-control-allow-methods", "GET, POST, DELETE, OPTIONS");
@@ -94,6 +98,29 @@ async function route(store: RequestStore, options: ApiOptions, req: IncomingMess
 function authorized(req: IncomingMessage, token: string | undefined): boolean {
   if (!token) return true;
   return req.headers.authorization === `Bearer ${token}`;
+}
+
+const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
+
+// Without a token, only this machine may call: the Host and any browser Origin must be loopback names.
+function fromThisMachine(req: IncomingMessage): boolean {
+  const origin = req.headers.origin;
+  return isLoopback(`http://${req.headers.host ?? ""}`) && (origin === undefined || isLoopback(origin));
+}
+
+function isLoopback(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return (url.protocol === "http:" || url.protocol === "https:") && LOOPBACK.has(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+function allowOrigin(req: IncomingMessage, options: ApiOptions): string {
+  if (options.corsOrigin) return options.corsOrigin;
+  if (!options.token && req.headers.origin) return req.headers.origin;
+  return "*";
 }
 
 function send(res: ServerResponse, status: number, body: unknown, origin = "*") {
