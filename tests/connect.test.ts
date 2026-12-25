@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
-import { createServer, type Server } from "node:http";
+import { createServer, request, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -178,6 +178,69 @@ test("bearer token is required only when configured, and a webhook is called", a
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
     await new Promise<void>((resolve) => hook.close(() => resolve()));
+  }
+});
+
+async function raw(port: number, path: string, headers: Record<string, string>, method = "GET") {
+  return new Promise<{ status: number; allow: string | undefined; body: string }>((resolve, reject) => {
+    const req = request({ host: "127.0.0.1", port, path, method, headers }, (res) => {
+      const chunks: Buffer[] = [];
+      res.on("data", (chunk) => chunks.push(Buffer.from(chunk)));
+      res.on("end", () =>
+        resolve({
+          status: res.statusCode ?? 0,
+          allow: res.headers["access-control-allow-origin"] as string | undefined,
+          body: Buffer.concat(chunks).toString("utf8"),
+        }),
+      );
+    });
+    req.on("error", reject);
+    req.end();
+  });
+}
+
+test("without a token, only this machine can reach the server", async () => {
+  const file = join(mkdtempSync(join(tmpdir(), "nodmate-")), "requests.json");
+  const server = createApiServer(new RequestStore(file), { mcp: true });
+  const port = await listen(server);
+  const host = `127.0.0.1:${port}`;
+  try {
+    const foreign = await raw(port, "/api/requests", { host, origin: "https://evil.example" });
+    assert.equal(foreign.status, 403);
+    assert.match(foreign.body, /NODMATE_TOKEN/);
+    const preflight = await raw(port, "/api/requests", { host, origin: "https://evil.example" }, "OPTIONS");
+    assert.equal(preflight.status, 403);
+    const mcp = await raw(port, "/mcp", { host, origin: "https://evil.example" }, "POST");
+    assert.equal(mcp.status, 403);
+    const rebound = await raw(port, "/api/requests", { host: `evil.example:${port}` });
+    assert.equal(rebound.status, 403);
+    const desk = await raw(port, "/api/requests", { host, origin: "http://127.0.0.1:5173" });
+    assert.equal(desk.status, 200);
+    assert.equal(desk.allow, "http://127.0.0.1:5173");
+    const named = await raw(port, "/api/requests", { host: `localhost:${port}`, origin: "http://localhost:5173" });
+    assert.equal(named.status, 200);
+    assert.equal(named.allow, "http://localhost:5173");
+    const agent = await raw(port, "/api/requests", { host });
+    assert.equal(agent.status, 200);
+    assert.equal(agent.allow, "*");
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+});
+
+test("with a token, other hosts and origins work as before", async () => {
+  const file = join(mkdtempSync(join(tmpdir(), "nodmate-")), "requests.json");
+  const server = createApiServer(new RequestStore(file), { token: "secret", mcp: false });
+  const port = await listen(server);
+  try {
+    const headers = { host: `evil.example:${port}`, origin: "https://desk.example" };
+    const denied = await raw(port, "/api/requests", headers);
+    assert.equal(denied.status, 401);
+    const allowed = await raw(port, "/api/requests", { ...headers, authorization: "Bearer secret" });
+    assert.equal(allowed.status, 200);
+    assert.equal(allowed.allow, "*");
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 });
 

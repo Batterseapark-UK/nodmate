@@ -72,7 +72,7 @@ The desk in `npm run dev` and on GitHub Pages uses sample data. It does not call
 npm run server
 ```
 
-That listens on `http://127.0.0.1:8787` and stores requests in `data/requests.json`. Set `NODMATE_PORT` and `NODMATE_DATA` to change those. If you set `NODMATE_TOKEN`, every request must send `Authorization: Bearer <token>`.
+That listens on `http://127.0.0.1:8787` and stores requests in `data/requests.json`. Set `NODMATE_PORT` and `NODMATE_DATA` to change those. If you set `NODMATE_TOKEN`, every request must send `Authorization: Bearer <token>`. Without a token, the server only answers requests from this machine: a page on another site cannot reach it. Set a token to use it from anywhere else, such as the GitHub Pages desk.
 
 Start the desk against that server:
 
