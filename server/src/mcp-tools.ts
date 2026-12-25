@@ -11,7 +11,7 @@ export interface DeskStore {
 type Backend = { store: DeskStore } | { remote: Remote };
 
 export function createMcpServer(backend: Backend): McpServer {
-  const mcp = new McpServer({ name: "nodmate", version: "1.0.0" });
+  const mcp = new McpServer({ name: "nodmate", version: "1.0.1" });
 
   mcp.registerTool(
     "request_approval",
